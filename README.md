@@ -30,25 +30,13 @@ pip install -r requirements.txt
 
 ## Utilisation
 
-```python
-from biblio.catalog import Catalog
-from biblio.models.book import Book
-from biblio.models.member import Member
-from biblio.loan_manager import LoanManager
-
-catalog = Catalog()
-catalog.add_book(Book(id=1, titre="1984", auteur="George Orwell", isbn="9780451524935", exemplaires_total=3))
-
-member = Member(id=1, nom="Jeanne Martin", email="jeanne.martin@example.com")
-
-loan_manager = LoanManager(catalog)
-loan = loan_manager.create_loan(book_id=1, member=member)
-```
+Voir le [guide de lancement](docs/utilisation.md) pour un exemple complet
+avec stock, abonnement, emprunt et retour.
 
 ## Lancer les tests
 
-```bash
-pytest tests/
+```sh
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 ## Structure du projet
