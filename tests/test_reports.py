@@ -55,3 +55,16 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             most_popular_books(loans, -1)
         self.assertEqual(loans, original)
+
+    def test_report_balances_are_independent_snapshots(self):
+        from biblio.reports import ReportGenerator
+        from biblio.account_ledger import AccountLedger
+        from biblio.models.account import Account
+        ledger = AccountLedger()
+        ledger.register(Account(1))
+        report = ReportGenerator([], ledger)
+        snapshot = report.balances()
+        snapshot[1] = Decimal("99.00")
+        self.assertEqual(report.balances(), {1: Decimal("0")})
+        self.assertEqual(report.total_debt(), Decimal("0"))
+        self.assertEqual(ledger.entries, {})

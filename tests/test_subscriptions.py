@@ -36,3 +36,16 @@ class Tests(unittest.TestCase):
         for on in (start - timedelta(days=1), end + timedelta(days=1)):
             self.assertEqual(subscriptions.quota_for(member.id, on), 0)
             self.assertFalse(policy.can_borrow(member, on))
+
+    def test_active_subscription_identity_and_expiration(self):
+        from datetime import timedelta
+        start, end = date(2026, 11, 1), date(2026, 11, 30)
+        manager = SubscriptionManager()
+        subscription = Subscription(1, start, end, 3)
+        manager.register(subscription)
+        self.assertIsNone(manager.active_for(99, start))
+        self.assertIsNone(manager.active_for(1, start - timedelta(days=1)))
+        self.assertIs(manager.active_for(1, start), subscription)
+        self.assertIs(manager.active_for(1, end), subscription)
+        self.assertIsNone(manager.active_for(1, end + timedelta(days=1)))
+        self.assertEqual(manager.quota_for(1, end + timedelta(days=1)), 0)

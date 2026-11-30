@@ -14,6 +14,6 @@ class SubscriptionManager:
 
     def active_for(self, member_id, on):
         subscription = self.subscriptions.get(member_id)
-        if subscription is not None and on >= subscription.start:
+        if subscription is not None and subscription.is_active(on):
             return subscription
         return None
