@@ -39,3 +39,19 @@ class Tests(unittest.TestCase):
         self.assertEqual(balances(ledger), {1: Decimal("0.10"), 2: Decimal("0.20"), 3: Decimal("-1.00")})
         self.assertEqual(len(ledger.entries), 3)
         self.assertEqual(total_debt(AccountLedger()), Decimal("0"))
+
+    def test_popularity_ties_limits_and_returned_loans(self):
+        from types import SimpleNamespace
+        from biblio.circulation_report import most_popular_books
+        def loan(book_id, returned=False):
+            return SimpleNamespace(livre=SimpleNamespace(id=book_id),
+                                   date_retour_reelle=True if returned else None)
+        loans = [loan(3), loan(2, True), loan(1), loan(2)]
+        original = list(loans)
+        self.assertEqual(most_popular_books(iter(loans)), [(2, 2), (1, 1), (3, 1)])
+        self.assertEqual(most_popular_books(loans, 1), [(2, 2)])
+        self.assertEqual(most_popular_books(loans, 0), [])
+        self.assertEqual(most_popular_books([]), [])
+        with self.assertRaises(ValueError):
+            most_popular_books(loans, -1)
+        self.assertEqual(loans, original)

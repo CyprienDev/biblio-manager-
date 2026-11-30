@@ -13,4 +13,10 @@ def most_popular_books(loans, limit=10):
     if limit < 0:
         raise ValueError("Limite négative")
     counts = Counter(loan.livre.id for loan in loans)
-    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:limit]
+    ranked_books = sorted(counts.items(), key=_popularity_order)
+    return ranked_books[:limit]
+
+
+def _popularity_order(item):
+    book_id, count = item
+    return -count, book_id
