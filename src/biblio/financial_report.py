@@ -6,5 +6,6 @@ def balances(ledger):
 
 
 def total_debt(ledger):
-    debts = (amount for amount in balances(ledger).values() if amount > 0)
+    account_balances = balances(ledger)
+    debts = (amount for amount in account_balances.values() if amount > 0)
     return sum(debts, Decimal("0"))

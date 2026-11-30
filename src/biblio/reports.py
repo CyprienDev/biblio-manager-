@@ -2,6 +2,7 @@ from . import circulation_report, financial_report
 
 
 class ReportGenerator:
+    """Présente les statistiques sans modifier les prêts ni les comptes."""
     def __init__(self, loans, ledger):
         self.loans = loans
         self.ledger = ledger
