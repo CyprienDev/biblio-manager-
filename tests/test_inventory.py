@@ -3,9 +3,39 @@ from support import fixture
 from biblio.inventory_service import InventoryService
 from biblio.maintenance_service import MaintenanceService
 from biblio.exceptions import InventoryError
+from biblio.copy_inventory import CopyInventory
+from biblio.models.copy import Copy
 
 
 class Tests(unittest.TestCase):
+    def test_close_empty_inventory_repeatedly(self):
+        service = InventoryService(CopyInventory())
+        session = service.start("empty", 0)
+        self.assertEqual(service.close("empty"), set())
+        self.assertTrue(session.closed)
+        self.assertEqual(service.close("empty"), set())
+
+    def test_close_with_discrepancies_preserves_other_copies(self):
+        _, book, _, manager = fixture()
+        scanned = book.copies[0]
+        missing = Copy("missing", book.id)
+        elsewhere = Copy("elsewhere", book.id, branch_id=1)
+        loaned = Copy("loaned", book.id, status="loaned")
+        manager.inventory.add_copies(book, [missing, elsewhere, loaned])
+        service = InventoryService(manager.inventory)
+        session = service.start("mixed", 0)
+        service.scan("mixed", scanned.id)
+        service.scan("mixed", scanned.id)
+        self.assertEqual(service.close("mixed"), {missing.id})
+        self.assertTrue(session.closed)
+        self.assertEqual(missing.status, "lost")
+        self.assertEqual(scanned.status, "available")
+        self.assertEqual(elsewhere.status, "available")
+        self.assertEqual(loaned.status, "loaned")
+        states = {key: copy.status for key, copy in manager.inventory.copies.items()}
+        self.assertEqual(service.close("mixed"), set())
+        self.assertEqual(states, {key: copy.status for key, copy in manager.inventory.copies.items()})
+
     def test_invalid_operations_preserve_session_and_stock(self):
         _, book, _, manager = fixture()
         service = InventoryService(manager.inventory)
