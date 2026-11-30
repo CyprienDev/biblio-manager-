@@ -98,3 +98,44 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(book.exemplaires_total, 1)
                 self.assertEqual(book.exemplaires_dispo, 1)
                 self.assertEqual(len(inventory.copies), 1)
+
+    def test_closing_two_branches_settles_loans_stock_and_accounts(self):
+        from biblio.inventory_service import InventoryService
+        from biblio.reports import ReportGenerator
+        day = date(2026, 11, 30)
+        inventory = CopyInventory()
+        subscriptions = SubscriptionManager()
+        manager = LoanManager(inventory, BorrowingPolicy(subscriptions), BusinessCalendar())
+        ledger = AccountLedger()
+        loans = []
+        for branch_id in (1, 2):
+            book = Book(branch_id, "Dune", "Herbert", "9780441172719", 1, 1)
+            book.copies[0].branch_id = branch_id
+            inventory.register_book(book)
+            member = Member(branch_id, "Lecteur", "l@example.com", day)
+            subscriptions.register(Subscription(member.id, day, date(2027, 12, 31)))
+            loan = manager.create_loan(book, member, day, branch_id=branch_id)
+            loans.append(loan)
+            returned_on = loan.date_retour_prevue + timedelta(days=2)
+            self.assertTrue(ReturnService(manager).return_loan(loan.id, returned_on))
+            fine = FineCalculator().calculate_fine(loan)
+            self.assertGreater(fine, Decimal("0"))
+            ledger.register(Account(member.id))
+            ledger.post(LedgerEntry(f"fine-{branch_id}", member.id, fine, returned_on))
+            self.assertTrue(PaymentService(ledger).pay(
+                Payment(f"payment-{branch_id}", member.id, fine, returned_on)))
+            self.assertEqual(member.emprunts_en_cours, 0)
+        service = InventoryService(inventory)
+        for branch_id in (1, 2):
+            session_id = f"closing-{branch_id}"
+            service.start(session_id, branch_id)
+            for copy in inventory.copies.values():
+                if copy.branch_id == branch_id:
+                    service.scan(session_id, copy.id)
+            self.assertEqual(service.close(session_id), set())
+            self.assertEqual(service.close(session_id), set())
+        report = ReportGenerator(loans, ledger)
+        self.assertEqual(report.active_count(), 0)
+        self.assertEqual(report.total_debt(), Decimal("0"))
+        self.assertEqual(report.balances(), {1: Decimal("0"), 2: Decimal("0")})
+        self.assertTrue(all(copy.status == "available" for copy in inventory.copies.values()))
