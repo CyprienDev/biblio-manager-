@@ -50,3 +50,26 @@ les divergences entre labels par messages et vérité terrain privée fournie
 séparément, sans modifier les prédictions figées. Peu de fichiers et de bugs,
 un historique pédagogique construit et des fenêtres dépendantes limitent
 fortement la portée des résultats. Une validation externe reste nécessaire.
+
+## Évaluation finale et révélation
+
+Vérifier que la fenêtre de 28 jours est entièrement écoulée en Europe/Paris.
+Conserver le SHA de coupure, les scores, les rangs et les paramètres figés
+avant d’ouvrir les labels enseignants, distribués séparément. Si le gel
+n’existe pas ou si les anomalies étaient connues, annoncer une démonstration
+rétrospective ; ne pas présenter les résultats comme un test prospectif.
+Les correctifs hors fenêtre ne sont pas des positifs pour cette coupure.
+
+Joindre les labels aux chemins de la population initiale ; documenter les
+renommages et les fichiers sans correspondance. Comparer modèle, churn et
+complexité sur exactement la même population et avec le même k.
+Présenter TP, FP, FN, précision@k, rappel@k et average precision (AP),
+ainsi que la courbe précision-rappel. Si une PR-AUC trapézoïdale est calculée,
+la distinguer de l’AP et préciser la méthode. Ne pas remplacer une mesure
+indéfinie par zéro lorsqu’aucun fichier positif n’existe.
+
+Ne pas réentraîner après révélation. Fournir un tableau des résultats, les
+divergences entre labels heuristiques et labels enseignants, puis discuter
+les faux positifs, faux négatifs, faibles effectifs et biais de construction.
+Les labels privés restent hors du dépôt étudiant. Le tag cours-04 identifie
+la finalisation des consignes, pas la preuve d’une expérience achevée.

@@ -45,3 +45,12 @@ Les fenêtres qui se chevauchent ne sont pas des échantillons indépendants.
 Fournir SHA de coupure, table des métriques, règles d'extraction, classement
 churn et rapport des limites. Conserver séparément features, prédictions et
 labels futurs pour éviter les fuites. Ne pas publier de labels privés.
+
+## 6. Comparaison finale
+
+Appliquer le [protocole final](evaluation.md) après clôture de la fenêtre.
+Remettre les classements figés et un tableau modèle/churn/complexité avec
+précision@k, rappel@k, AP et TP/FP/FN. Tracer la courbe précision-rappel et
+expliciter la convention si une PR-AUC est ajoutée. Décrire les règles de
+jointure des labels privés, les divergences et les résultats non définis.
+Conclure sur les limites sans modifier le modèle à partir du test.
