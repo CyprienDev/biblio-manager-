@@ -1,1 +1,3 @@
-
+# Aucune dépendance externe : bibliothèque standard et unittest.
+# Validation des lots : CPython 3.14.6.
+# PYTHONPATH=src python -m unittest discover -s tests -v

@@ -1,0 +1,6 @@
+[tool.biblio.tests]
+runner = "unittest"
+start_directory = "tests"
+pythonpath = "src"
+command = "PYTHONPATH=src python -m unittest discover -s tests -v"
+# Métadonnées documentaires : unittest ne lit pas automatiquement cette section.
