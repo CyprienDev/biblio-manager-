@@ -85,3 +85,10 @@ MIT — dépôt pédagogique créé pour les besoins du cours.
 Les [exercices](docs/exercices.md) expliquent comment extraire les commits,
 calculer les métriques à une date de coupure et construire une baseline churn.
 Utiliser le SHA réel du jalon et conserver les dates réelles de l'historique.
+
+## Périmètre et licence
+
+Le code est distribué sous [licence MIT](LICENSE). L’historique est
+pédagogique et contrôlé, avec des anomalies introduites puis corrigées.
+Il ne représente pas un échantillon naturel de défauts de production.
+Les résultats obtenus ne suffisent pas à démontrer une généralisation.
